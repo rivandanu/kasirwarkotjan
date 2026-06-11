@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir POS - Warkotjan</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333; 
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(230, 57, 70, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(230, 57, 70, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 71, 87, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(230, 57, 70, 0.2);
+            pointer-events: none;
+            animation: float 20s infinite ease-in-out;
+            z-index: 0;
+        }
+        
+        .particle:nth-child(1) { width: 80px; height: 80px; left: 10%; top: 20%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 60px; height: 60px; left: 85%; top: 40%; animation-delay: 2s; }
+        .particle:nth-child(3) { width: 100px; height: 100px; left: 70%; top: 70%; animation-delay: 4s; }
+        .particle:nth-child(4) { width: 40px; height: 40px; left: 30%; top: 80%; animation-delay: 6s; }
+        .particle:nth-child(5) { width: 70px; height: 70px; left: 50%; top: 10%; animation-delay: 8s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            33% { transform: translateY(-30px) rotate(120deg); opacity: 0.6; }
+            66% { transform: translateY(30px) rotate(240deg); opacity: 0.4; }
+        }
+        
+        .logo-header {
+            background: linear-gradient(135deg, #e63946, #ff4757);
+            padding: 25px 30px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(230, 57, 70, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+        
+        .logo-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.1) 10px,
+                rgba(255,255,255,0.1) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+        
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .logo-japanese {
+            font-size: 48px;
+            font-weight: 900;
+            color: white;
+            letter-spacing: 8px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo-box {
+            display: inline-block;
+            background: white;
+            padding: 8px 40px;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+            transform: skew(-5deg);
+            transition: transform 0.3s;
+        }
+        
+        .logo-box:hover {
+            transform: skew(-5deg) scale(1.05);
+        }
+        
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            color: #e63946;
+            letter-spacing: 3px;
+            transform: skew(5deg);
+        }
+        
+        .header {
+            background: white;
+            color: #333;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 10;
+            border-bottom: 3px solid #e63946;
+        }
+        
+        .header h1 {
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #e63946;
+            font-weight: 700;
+        }
+        
+        .header .datetime {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .main-container { 
+            display: flex; 
+            gap: 25px; 
+            padding: 25px; 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            min-height: calc(100vh - 200px);
+            position: relative;
+            z-index: 5;
+        }
+        
+        .menu-section { flex: 1.5; }
+        
+        .section-title { 
+            font-size: 24px; 
+            margin-bottom: 20px; 
+            color: #e63946; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+            gap: 20px; 
+        }
+        
+        .menu-card { 
+            background: white; 
+            border-radius: 20px; 
+            padding: 20px 15px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08); 
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            transition: left 0.5s;
+        }
+        
+        .menu-card:hover::before {
+            left: 100%;
+        }
+        
+        .menu-card:hover { 
+            transform: translateY(-10px) scale(1.02); 
+            box-shadow: 0 15px 35px rgba(230, 57, 70, 0.2); 
+            border-color: #e63946;
+        }
+        
+        .menu-card:active { 
+            transform: translateY(-5px) scale(0.98); 
+        }
+        
+        .menu-icon { 
+            font-size: 45px; 
+            margin-bottom: 10px;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.1));
+            transition: transform 0.3s;
+        }
+        
+        .menu-card:hover .menu-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+        
+        .menu-name { 
+            font-weight: 700; 
+            font-size: 15px; 
+            margin-bottom: 8px; 
+            color: #333; 
+            line-height: 1.3;
+        }
+        
+        .menu-price { 
+            font-weight: 800; 
+            color: #e63946; 
+            font-size: 18px;
+            background: linear-gradient(135deg, #e63946, #ff4757);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .cart-section { 
+            flex: 1; 
+            background: white; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12); 
+            display: flex; 
+            flex-direction: column; 
+            max-height: calc(100vh - 110px); 
+            position: sticky; 
+            top: 20px;
+            border: 3px solid #f8f9fa;
+        }
+        
+        .cart-header { 
+            background: linear-gradient(135deg, #e63946, #ff4757); 
+            color: white; 
+            padding: 20px 25px; 
+            border-radius: 22px 22px 0 0; 
+            font-size: 20px; 
+            font-weight: 700; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.3);
+        }
+        
+        .cart-count { 
+            background: white; 
+            color: #e63946;
+            border-radius: 50%; 
+            width: 32px; 
+            height: 32px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 14px; 
+            font-weight: 800;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .cart-items { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 15px;
+            background: #fafafa;
+        }
+        
+        .cart-item { 
+            display: flex; 
+            align-items: center; 
+            padding: 15px 12px; 
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+        
+        .cart-item:hover {
+            border-color: #e63946;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.15);
+        }
+        
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateX(30px); } 
+            to { opacity: 1; transform: translateX(0); } 
+        }
+        
+        .cart-item-info { flex: 1; }
+        
+        .cart-item-name { 
+            font-weight: 700; 
+            font-size: 15px; 
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .cart-item-price { 
+            color: #e63946; 
+            font-size: 14px; 
+            font-weight: 700; 
+        }
+        
+        .cart-item-controls { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        
+        .qty-btn { 
+            width: 32px; 
+            height: 32px; 
+            border: none; 
+            border-radius: 50%; 
+            cursor: pointer; 
+            font-size: 18px; 
+            font-weight: 700; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: all 0.3s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        
+        .qty-btn.minus { 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f); 
+            color: white; 
+        }
+        
+        .qty-btn.plus { 
+            background: linear-gradient(135deg, #51cf66, #40c057); 
+            color: white; 
+        }
+        
+        .qty-btn:hover { 
+            transform: scale(1.15);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+        }
+        
+        .qty-display { 
+            font-weight: 800; 
+            font-size: 16px; 
+            min-width: 30px; 
+            text-align: center;
+            color: #e63946;
+            background: #fff5f5;
+            padding: 5px;
+            border-radius: 8px;
+        }
+        
+        .cart-item-total { 
+            font-weight: 800; 
+            font-size: 16px; 
+            min-width: 90px; 
+            text-align: right; 
+            color: #e63946;
+            background: linear-gradient(135deg, #fff5f5, #ffe3e3);
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+        
+        .delete-btn { 
+            background: none; 
+            border: none; 
+            color: #ff6b6b; 
+            cursor: pointer; 
+            font-size: 20px; 
+            padding: 5px; 
+            margin-left: 10px; 
+            opacity: 0.7; 
+            transition: all 0.3s;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .delete-btn:hover { 
+            opacity: 1;
+            background: #fff0f0;
+            transform: rotate(90deg);
+        }
+        
+        .cart-empty { 
+            text-align: center; 
+            padding: 50px 20px; 
+            color: #aaa; 
+        }
+        
+        .cart-empty .empty-icon { 
+            font-size: 60px; 
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .cart-footer { 
+            padding: 20px 25px; 
+            border-top: 3px solid #f0f0f0; 
+            background: white; 
+            border-radius: 0 0 22px 22px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .summary-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            font-size: 15px;
+            font-weight: 600;
+        }
+        
+        .summary-row.total { 
+            font-size: 24px; 
+            font-weight: 900; 
+            color: #e63946; 
+            padding-top: 15px; 
+            border-top: 3px dashed #e63946; 
+            margin-top: 15px;
+            text-shadow: 2px 2px 4px rgba(230, 57, 70, 0.2);
+        }
+        
+        .tax-row { 
+            color: #888; 
+        }
+        
+        .payment-section { margin-top: 20px; }
+        
+        .payment-title { 
+            font-size: 15px; 
+            font-weight: 700; 
+            margin-bottom: 12px; 
+            color: #e63946;
+        }
+        
+        .payment-methods { display: flex; gap: 10px; margin-bottom: 15px; }
+        
+        .payment-btn { 
+            flex: 1; 
+            padding: 15px 10px; 
+            border: 3px solid #e0e0e0; 
+            border-radius: 15px; 
+            background: white; 
+            cursor: pointer; 
+            text-align: center; 
+            transition: all 0.3s; 
+            font-size: 13px; 
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .payment-btn:hover { 
+            border-color: #e63946;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.2);
+        }
+        
+        .payment-btn.active { 
+            border-color: #e63946; 
+            background: linear-gradient(135deg, #fff5f5, #ffe3e3); 
+            color: #e63946;
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .payment-btn .pay-icon { 
+            font-size: 26px; 
+            display: block; 
+            margin-bottom: 6px;
+        }
+        
+        .cash-input-group { display: none; margin-bottom: 15px; }
+        .cash-input-group.show { display: block; animation: slideDown 0.3s ease; }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .cash-input-group label { 
+            font-size: 14px; 
+            font-weight: 700; 
+            color: #555; 
+            display: block; 
+            margin-bottom: 8px; 
+        }
+        
+        .cash-input-group input { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 3px solid #e0e0e0; 
+            border-radius: 12px; 
+            font-size: 18px; 
+            font-weight: 700; 
+            outline: none; 
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        
+        .cash-input-group input:focus { 
+            border-color: #e63946;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.1);
+        }
+        
+        .change-display { 
+            font-size: 16px; 
+            font-weight: 800; 
+            color: #51cf66; 
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0fff4;
+            border-radius: 10px;
+            border: 2px solid #51cf66;
+        }
+        
+        .change-display.insufficient { 
+            color: #ff6b6b;
+            background: #fff5f5;
+            border-color: #ff6b6b;
+        }
+        
+        .btn-process { 
+            width: 100%; 
+            padding: 16px; 
+            background: linear-gradient(135deg, #51cf66, #40c057); 
+            color: white; 
+            border: none; 
+            border-radius: 15px; 
+            font-size: 18px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(81, 207, 102, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-process:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 25px rgba(81, 207, 102, 0.5);
+        }
+        
+        .btn-process:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-process:disabled { 
+            background: #ccc; 
+            cursor: not-allowed; 
+            transform: none; 
+            box-shadow: none; 
+        }
+        
+        .btn-clear { 
+            width: 100%; 
+            padding: 12px; 
+            background: white; 
+            color: #e63946; 
+            border: 3px solid #e63946; 
+            border-radius: 12px; 
+            font-size: 15px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            margin-top: 12px; 
+            transition: all 0.3s;
+        }
+        
+        .btn-clear:hover { 
+            background: #e63946; 
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.3);
+        }
+        
+        .modal-overlay { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.6); 
+            z-index: 1000; 
+            justify-content: center; 
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal { 
+            background: white; 
+            border-radius: 25px; 
+            padding: 40px 35px; 
+            max-width: 450px; 
+            width: 90%; 
+            text-align: center; 
+            animation: modalPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes modalPop { 
+            from { transform: scale(0.5); opacity: 0; } 
+            to { transform: scale(1); opacity: 1; } 
+        }
+        
+        .modal .success-icon { 
+            font-size: 80px; 
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .modal h2 { 
+            color: #51cf66; 
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 800;
+        }
+        
+        .modal p { 
+            color: #666; 
+            margin-bottom: 25px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons { display: flex; gap: 15px; }
+        
+        .modal-buttons button { 
+            flex: 1; 
+            padding: 15px; 
+            border: none; 
+            border-radius: 15px; 
+            font-size: 16px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-print { 
+            background: linear-gradient(135deg, #e63946, #ff4757); 
+            color: white;
+        }
+        
+        .btn-new { 
+            background: linear-gradient(135deg, #51cf66, #40c057); 
+            color: white;
+        }
+        
+        .modal-buttons button:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        /* QRIS Modal Styles - EXTRA COMPACT */
+        .qris-modal-content {
+            max-width: 300px;
+            padding: 0;
+            overflow: hidden;
+        }
+        
+        .qris-header {
+            background: linear-gradient(135deg, #e63946, #ff4757);
+            color: white;
+            padding: 12px 15px;
+            text-align: center;
+        }
+        
+        .qris-header h2 {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+        
+        .qris-header .store-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 3px 0;
+        }
+        
+        .qris-header .qris-label {
+            font-size: 9px;
+            opacity: 0.9;
+        }
+        
+        .qris-body {
+            padding: 15px;
+            background: white;
+        }
+        
+        .qris-amount {
+            background: linear-gradient(135deg, #fff5f5, #ffe3e3);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 2px solid #e63946;
+        }
+        
+        .qris-amount-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+        
+        .qris-amount-value {
+            font-size: 22px;
+            font-weight: 900;
+            color: #e63946;
+        }
+        
+        .qris-code {
+            text-align: center;
+            margin: 12px 0;
+        }
+        
+        .qris-code img {
+            width: 160px;
+            height: 160px;
+            border: 2px solid #e63946;
+            border-radius: 6px;
+            box-shadow: 0 3px 12px rgba(230, 57, 70, 0.3);
+        }
+        
+        .qris-info {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 12px;
+            text-align: left;
+        }
+        
+        .qris-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 10px;
+        }
+        
+        .qris-info-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .qris-info-value {
+            color: #e63946;
+            font-weight: 700;
+        }
+        
+        .qris-instructions {
+            margin-top: 12px;
+            padding: 8px;
+            background: #fff5f5;
+            border-radius: 6px;
+            border-left: 3px solid #e63946;
+        }
+        
+        .qris-instructions h3 {
+            color: #e63946;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+        
+        .qris-instructions ol {
+            margin-left: 15px;
+            color: #666;
+            font-size: 9px;
+            line-height: 1.5;
+        }
+        
+        .qris-footer {
+            padding: 12px 15px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+        
+        .btn-confirm {
+            background: linear-gradient(135deg, #51cf66, #40c057);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(81, 207, 102, 0.4);
+        }
+        
+        .btn-cancel {
+            background: white;
+            color: #e63946;
+            padding: 8px 16px;
+            border: 2px solid #e63946;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel:hover {
+            background: #e63946;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .receipt-print { display: none; }
+        
+        @media print {
+            body * { visibility: hidden; }
+            .receipt-print, .receipt-print * { visibility: visible; }
+            .receipt-print { 
+                display: block; 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                width: 80mm; 
+                padding: 10px; 
+                font-family: 'Courier New', monospace; 
+                font-size: 12px; 
+                color: #000; 
+            }
+            .receipt-header { text-align: center; border-bottom: 2px dashed #e63946; padding-bottom: 10px; margin-bottom: 10px; }
+            .receipt-header h2 { font-size: 18px; margin-bottom: 5px; color: #e63946; }
+            .receipt-info { font-size: 11px; margin-bottom: 10px; border-bottom: 2px dashed #e63946; padding-bottom: 10px; }
+            .receipt-items { margin-bottom: 10px; }
+            .receipt-item { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 11px; }
+            .receipt-item-detail { padding-left: 10px; color: #555; }
+            .receipt-summary { border-top: 2px dashed #e63946; padding-top: 10px; margin-bottom: 10px; }
+            .receipt-summary div { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 12px; }
+            .receipt-summary .grand-total { font-weight: bold; font-size: 16px; border-top: 2px dashed #e63946; padding-top: 5px; margin-top: 5px; color: #e63946; }
+            .receipt-payment { border-top: 2px dashed #e63946; padding-top: 10px; margin-bottom: 10px; }
+            .receipt-payment div { display: flex; justify-content: space-between; margin-bottom: 3px; }
+            .receipt-footer { text-align: center; border-top: 2px dashed #e63946; padding-top: 10px; font-size: 11px; color: #555; }
+        }
+        
+        @media (max-width: 768px) {
+            .main-container { flex-direction: column; }
+            .cart-section { max-height: none; position: static; }
+            .menu-grid { grid-template-columns: repeat(2, 1fr); }
+            .logo-japanese { font-size: 36px; }
+            .logo-text { font-size: 22px; }
+            .qris-code img {
+                width: 140px;
+                height: 140px;
+            }
+        }
+        
+        .cart-items::-webkit-scrollbar { width: 8px; }
+        .cart-items::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .cart-items::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #e63946, #ff4757); border-radius: 10px; }
+        
+        .search-box { 
+            width: 100%; 
+            padding: 14px 20px; 
+            border: 3px solid #e0e0e0; 
+            border-radius: 15px; 
+            font-size: 15px; 
+            margin-bottom: 20px; 
+            outline: none; 
+            transition: all 0.3s;
+            background: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .search-box:focus { 
+            border-color: #e63946;
+            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.1), 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .category-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        
+        .category-tab { 
+            padding: 10px 20px; 
+            border: 3px solid #e0e0e0; 
+            border-radius: 25px; 
+            background: white; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 700; 
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .category-tab:hover, .category-tab.active { 
+            border-color: #e63946; 
+            background: linear-gradient(135deg, #fff5f5, #ffe3e3); 
+            color: #e63946;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+
+    <!-- LOGO WARKOTJAN -->
+    <div class="logo-header">
+        <div class="logo-japanese">ワルコカン</div>
+        <div class="logo-box">
+            <div class="logo-text">Warkotjan</div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>KASIR WARKOTJAN</h1>
+        <div class="datetime" id="datetime"></div>
+    </div>
+
+    <div class="main-container">
+        <div class="menu-section">
+            <h2 class="section-title">Menu</h2>
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 Cari menu..." oninput="filterMenu()">
+            <div class="category-tabs">
+                <button class="category-tab active" onclick="filterCategory('all', this)">Semua</button>
+                <button class="category-tab" onclick="filterCategory('makanan', this)">🍽️ Makanan</button>
+                <button class="category-tab" onclick="filterCategory('minuman', this)">🥤 Minuman</button>
+                <button class="category-tab" onclick="filterCategory('snack', this)">🍪 Snack</button>
+            </div>
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+
+        <div class="cart-section">
+            <div class="cart-header">
+                <span>🛒 Keranjang</span>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <div class="cart-empty">
+                    <div class="empty-icon">🛒</div>
+                    <p>Keranjang masih kosong</p>
+                    <p style="font-size:12px;">Klik menu untuk menambahkan</p>
+                </div>
+            </div>
+            <div class="cart-footer">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">Rp 0</span>
+                </div>
+                <div class="summary-row tax-row">
+                    <span>Pajak (11%)</span>
+                    <span id="tax">Rp 0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>TOTAL</span>
+                    <span id="total">Rp 0</span>
+                </div>
+                <div class="payment-section">
+                    <div class="payment-title">Metode Pembayaran:</div>
+                    <div class="payment-methods">
+                        <button class="payment-btn" onclick="selectPayment('qris', this)"><span class="pay-icon"></span>QRIS</button>
+                        <button class="payment-btn" onclick="selectPayment('cash', this)"><span class="pay-icon"></span>Cash</button>
+                        <button class="payment-btn" onclick="selectPayment('debit', this)"><span class="pay-icon"></span>Debit</button>
+                    </div>
+                    <div class="cash-input-group" id="cashInputGroup">
+                        <label>Jumlah Uang:</label>
+                        <input type="number" id="cashInput" placeholder="Masukkan jumlah uang..." oninput="calculateChange()">
+                        <div class="change-display" id="changeDisplay"></div>
+                    </div>
+                    <button class="btn-process" id="btnProcess" onclick="processPayment()" disabled>Proses Pembayaran</button>
+                </div>
+                <button class="btn-clear" onclick="clearCart()">Kosongkan Keranjang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QRIS Payment Modal - EXTRA COMPACT -->
+    <div class="modal-overlay" id="qrisModal">
+        <div class="modal qris-modal-content">
+            <div class="qris-header">
+                <div class="qris-label">QR Code Pembayaran</div>
+                <h2>Warkotjan</h2>
+                <div class="store-name">DayZ Store</div>
+            </div>
+            <div class="qris-body">
+                <div class="qris-amount">
+                    <div class="qris-amount-label">Total</div>
+                    <div class="qris-amount-value" id="qrisAmount">Rp 0</div>
+                </div>
+                <div class="qris-code">
+                    <img src="qris.jpeg" alt="QRIS Code" id="qrisImage">
+                </div>
+                <div class="qris-info">
+                    <div class="qris-info-item">
+                        <span class="qris-info-label">NMID:</span>
+                        <span class="qris-info-value" id="qrisNmid">ID1024326145645</span>
+                    </div>
+                    <div class="qris-info-item">
+                        <span class="qris-info-label">Terminal:</span>
+                        <span class="qris-info-value" id="qrisTerminal">A01</span>
+                    </div>
+                </div>
+                <div class="qris-instructions">
+                    <h3>📱 Cara Bayar:</h3>
+                    <ol>
+                        <li>Buka aplikasi e-wallet</li>
+                        <li>Scan QR code</li>
+                        <li>Konfirmasi</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="qris-footer">
+                <button class="btn-cancel" onclick="closeQrisModal()">Batal</button>
+                <button class="btn-confirm" onclick="confirmQrisPayment()">Sudah Bayar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="success-icon">✅</div>
+            <h2>Pembayaran Berhasil!</h2>
+            <p id="modalMessage">Transaksi telah selesai diproses.</p>
+            <div class="modal-buttons">
+                <button class="btn-print" onclick="printReceipt()">Cetak Struk</button>
+                <button class="btn-new" onclick="newTransaction()">Transaksi Baru</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="receipt-print" id="receiptPrint"></div>
+
+    <script>
+        // ============================================
+        // KONFIGURASI QRIS PRIBADI ANDA
+        // ============================================
+        const QRIS_CONFIG = {
+            imageUrl: 'qris.jpeg',
+            merchantName: 'Warkotjan - DayZ Store',
+            nmid: 'ID1024326145645',
+            terminalId: 'A01'
+        };
+
+        const menuItems = [
+            { id: 1,  name: "Souka", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 2,  name: "Asuka", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 3,  name: "Tauka", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 4,  name: "Seika", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 5,  name: "Shoko", price: 17000, icon: "🥤", category: "minuman" },
+            { id: 6,  name: "Nigai", price: 15000, icon: "🍵", category: "minuman" },
+            { id: 7,  name: "Yuzu", price: 17000, icon: "🍋", category: "minuman" },
+            { id: 8,  name: "Ichika", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 9,  name: "Sayaka", price: 22000, icon: "🥤", category: "minuman" },
+            { id: 10, name: "Midoriya", price: 19000, icon: "🍵", category: "minuman" },
+            { id: 11, name: "Akaame", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 12, name: "Tohru", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 13, name: "Tatsumaki", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 14, name: "Tesshu", price: 10000, icon: "🍵", category: "minuman" },
+            { id: 15, name: "Amai", price: 8000, icon: "🍯", category: "minuman" },
+            { id: 16, name: "Mutto", price: 8000, icon: "🥤", category: "minuman" },
+            { id: 17, name: "Remon", price: 10000, icon: "🍋", category: "minuman" },
+            { id: 18, name: "Ichigo", price: 10000, icon: "🍓", category: "minuman" },
+            { id: 19, name: "Maomao", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 20, name: "V60", price: 20000, icon: "☕", category: "minuman" },
+            { id: 21, name: "Vietnam Drip", price: 15000, icon: "☕", category: "minuman" },
+            { id: 22, name: "Akira", price: 15000, icon: "🥤", category: "minuman" },
+            { id: 23, name: "Haru", price: 15000, icon: "🌸", category: "minuman" },
+            { id: 24, name: "Yoru", price: 15000, icon: "🌙", category: "minuman" },
+            { id: 25, name: "Mont Black", price: 20000, icon: "🍰", category: "makanan" },
+            { id: 26, name: "Nasi Kaarage", price: 18000, icon: "🍗", category: "makanan" },
+            { id: 27, name: "Nasi Kari Katsu", price: 18000, icon: "🍛", category: "makanan" },
+            { id: 28, name: "Nasi Telor Warko", price: 15000, icon: "🍳", category: "makanan" },
+            { id: 29, name: "Nasi Indomie", price: 15000, icon: "🍜", category: "makanan" },
+            { id: 30, name: "Nasi Indomie Basic", price: 13000, icon: "🍜", category: "makanan" },
+            { id: 31, name: "Chicken Wing!", price: 20000, icon: "🍗", category: "makanan" },
+            { id: 32, name: "Kentang Goreng", price: 15000, icon: "🍟", category: "snack" },
+            { id: 33, name: "Choco Toast", price: 15000, icon: "🍞", category: "snack" },
+            { id: 34, name: "Egg Toast", price: 15000, icon: "🥪", category: "snack" },
+            { id: 35, name: "Bread of the Day!", price: 8000, icon: "🥐", category: "snack" },
+            { id: 36, name: "Tubruk", price: 10000, icon: "☕", category: "minuman" },
+            { id: 37, name: "Ginger Tesshu", price: 12000, icon: "🫚", category: "minuman" },
+            { id: 38, name: "Honey Lemon Tea", price: 15000, icon: "🍵", category: "minuman" },
+            { id: 39, name: "Americano", price: 15000, icon: "☕", category: "minuman" },
+            { id: 40, name: "Kopi Latte", price: 15000, icon: "🥛", category: "minuman" }
+        ];
+
+        let cart = [];
+        let selectedPayment = null;
+        let transactionData = null;
+        let transactionNumber = 1;
+
+        function init() {
+            renderMenu(menuItems);
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            loadQrisConfig();
+        }
+
+        function loadQrisConfig() {
+            document.getElementById('qrisImage').src = QRIS_CONFIG.imageUrl;
+            document.getElementById('qrisNmid').textContent = QRIS_CONFIG.nmid;
+            document.getElementById('qrisTerminal').textContent = QRIS_CONFIG.terminalId;
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            document.getElementById('datetime').textContent = now.toLocaleDateString('id-ID', options);
+        }
+
+        function renderMenu(items) {
+            document.getElementById('menuGrid').innerHTML = items.map(item => `
+                <div class="menu-card" onclick="addToCart(${item.id})" data-category="${item.category}">
+                    <div class="menu-icon">${item.icon}</div>
+                    <div class="menu-name">${item.name}</div>
+                    <div class="menu-price">${formatRupiah(item.price)}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(category, btn) {
+            document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            const filtered = category === 'all' ? menuItems : menuItems.filter(i => i.category === category);
+            renderMenu(filtered);
+        }
+
+        function filterMenu() {
+            const search = document.getElementById('searchBox').value.toLowerCase();
+            const filtered = menuItems.filter(item => item.name.toLowerCase().includes(search));
+            renderMenu(filtered);
+        }
+
+        function addToCart(id) {
+            const item = menuItems.find(i => i.id === id);
+            const existing = cart.find(c => c.id === id);
+            existing ? existing.qty += 1 : cart.push({ ...item, qty: 1 });
+            renderCart();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(c => c.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+            renderCart();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(c => c.id !== id);
+            renderCart();
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (confirm('Yakin ingin mengosongkan keranjang?')) {
+                cart = [];
+                selectedPayment = null;
+                document.querySelectorAll('.payment-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById('cashInputGroup').classList.remove('show');
+                document.getElementById('cashInput').value = '';
+                document.getElementById('changeDisplay').textContent = '';
+                renderCart();
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            document.getElementById('cartCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p>Keranjang masih kosong</p><p style="font-size:12px;">Klik menu untuk menambahkan</p></div>`;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.icon} ${item.name}</div>
+                            <div class="cart-item-price">${formatRupiah(item.price)}</div>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="qty-btn minus" onclick="changeQty(${item.id}, -1)">−</button>
+                            <span class="qty-display">${item.qty}</span>
+                            <button class="qty-btn plus" onclick="changeQty(${item.id}, 1)">+</button>
+                        </div>
+                        <div class="cart-item-total">${formatRupiah(item.price * item.qty)}</div>
+                        <button class="delete-btn" onclick="removeItem(${item.id})">✕</button>
+                    </div>
+                `).join('');
+            }
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const tax = Math.round(subtotal * 0.11);
+            document.getElementById('subtotal').textContent = formatRupiah(subtotal);
+            document.getElementById('tax').textContent = formatRupiah(tax);
+            document.getElementById('total').textContent = formatRupiah(subtotal + tax);
+            validatePayment();
+        }
+
+        function getTotal() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            return subtotal + Math.round(subtotal * 0.11);
+        }
+
+        function selectPayment(method, btn) {
+            selectedPayment = method;
+            document.querySelectorAll('.payment-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            if (method === 'qris') {
+                showQrisModal();
+            } else if (method === 'cash') {
+                document.getElementById('cashInputGroup').classList.add('show');
+            } else {
+                document.getElementById('cashInputGroup').classList.remove('show');
+                document.getElementById('changeDisplay').textContent = '';
+            }
+            validatePayment();
+        }
+
+        function showQrisModal() {
+            const total = getTotal();
+            document.getElementById('qrisAmount').textContent = formatRupiah(total);
+            document.getElementById('qrisModal').classList.add('show');
+        }
+
+        function closeQrisModal() {
+            document.getElementById('qrisModal').classList.remove('show');
+            selectedPayment = null;
+            document.querySelectorAll('.payment-btn').forEach(b => b.classList.remove('active'));
+        }
+
+        function confirmQrisPayment() {
+            document.getElementById('qrisModal').classList.remove('show');
+            processPayment();
+        }
+
+        function calculateChange() {
+            const total = getTotal();
+            const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+            const display = document.getElementById('changeDisplay');
+            if (cash > 0) {
+                const change = cash - total;
+                display.textContent = change >= 0 ? `Kembalian: ${formatRupiah(change)}` : `Kurang: ${formatRupiah(Math.abs(change))}`;
+                display.className = `change-display ${change < 0 ? 'insufficient' : ''}`;
+            } else {
+                display.textContent = '';
+            }
+            validatePayment();
+        }
+
+        function validatePayment() {
+            const btn = document.getElementById('btnProcess');
+            const total = getTotal();
+            let valid = cart.length > 0 && selectedPayment !== null;
+            if (selectedPayment === 'cash') {
+                const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+                valid = valid && cash >= total;
+            }
+            btn.disabled = !valid;
+        }
+
+        function processPayment() {
+            const total = getTotal();
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const tax = total - subtotal;
+            let paymentAmount = total, changeAmount = 0;
+            if (selectedPayment === 'cash') {
+                paymentAmount = parseFloat(document.getElementById('cashInput').value) || 0;
+                changeAmount = paymentAmount - total;
+            }
+            transactionData = {
+                number: 'TRX-' + String(transactionNumber).padStart(4, '0'),
+                date: new Date().toLocaleDateString('id-ID'),
+                time: new Date().toLocaleTimeString('id-ID'),
+                items: [...cart], subtotal, tax, total,
+                paymentMethod: { qris: 'QRIS', cash: 'Cash', debit: 'Kartu Debit' }[selectedPayment],
+                paymentAmount, change: changeAmount
+            };
+            document.getElementById('modalMessage').textContent = `Total: ${formatRupiah(total)} | Bayar: ${formatRupiah(paymentAmount)}${changeAmount > 0 ? ' | Kembalian: ' + formatRupiah(changeAmount) : ''}`;
+            document.getElementById('successModal').classList.add('show');
+        }
+
+        function printReceipt() {
+            if (!transactionData) return;
+            const t = transactionData;
+            document.getElementById('receiptPrint').innerHTML = `
+                <div class="receipt-header"><h2>${QRIS_CONFIG.merchantName.toUpperCase()}</h2><div>Jl. Contoh No. 123, Jakarta</div><div>Telp: (021) 1234-5678</div></div>
+                <div class="receipt-info"><div>No: ${t.number}</div><div>Tgl: ${t.date} ${t.time}</div><div>Kasir: Admin</div></div>
+                <div class="receipt-items">${t.items.map(i => `<div><div class="receipt-item"><span>${i.name}</span><span>${formatRupiah(i.price*i.qty)}</span></div><div class="receipt-item-detail">${i.qty} x ${formatRupiah(i.price)}</div></div>`).join('')}</div>
+                <div class="receipt-summary"><div><span>Subtotal</span><span>${formatRupiah(t.subtotal)}</span></div><div><span>Pajak (11%)</span><span>${formatRupiah(t.tax)}</span></div><div class="grand-total"><span>TOTAL</span><span>${formatRupiah(t.total)}</span></div></div>
+                <div class="receipt-payment"><div><span>Bayar (${t.paymentMethod})</span><span>${formatRupiah(t.paymentAmount)}</span></div>${t.change > 0 ? `<div><span>Kembalian</span><span>${formatRupiah(t.change)}</span></div>` : ''}</div>
+                <div class="receipt-footer"><div>================================</div><div>Terima Kasih Atas Kunjungan Anda!</div><div>Barang yang sudah dibeli tidak</div><div>dapat ditukar atau dikembalikan</div><div>================================</div></div>
+            `;
+            window.print();
+        }
+
+        function newTransaction() {
+            document.getElementById('successModal').classList.remove('show');
+            cart = []; selectedPayment = null; transactionData = null; transactionNumber++;
+            document.querySelectorAll('.payment-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('cashInputGroup').classList.remove('show');
+            document.getElementById('cashInput').value = '';
+            document.getElementById('changeDisplay').textContent = '';
+            renderCart();
+        }
+
+        function formatRupiah(amount) { return 'Rp ' + amount.toLocaleString('id-ID'); }
+        init();
+    </script>
+</body>
+</html>
